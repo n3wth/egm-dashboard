@@ -144,7 +144,7 @@ export async function handle(request,env,ctx) {
   }
   if(url.pathname==='/.well-known/oauth-protected-resource') return json({resource:env.APP_URL+'/mcp',authorization_servers:[env.WORKOS_AUTHKIT_DOMAIN],scopes_supported:['openid','email','profile'],bearer_methods_supported:['header'],resource_name:'EGM approvals'})
   if(url.pathname==='/mcp') return mcp(request,env,ctx)
-  const pagePaths=['overview','reach','website','development','acquisition','adoption','research','mentions','egm-chat']
+  const pagePaths=['overview','reach','website','development','acquisition','adoption','research','mentions','egm-chat','plugin-evaluations']
   // Renamed pages: Overview was Reach, Growth advice moved into Ask, and egm-chat was egm-lite.
   const moved={reach:'/overview',growth:'/overview','egm-lite':'/egm-chat'}
   if(Object.hasOwn(moved,url.pathname.slice(1)) && request.method==='GET') return new Response(null,{status:302,headers:{location:moved[url.pathname.slice(1)],'cache-control':'no-store'}})
@@ -291,6 +291,21 @@ export async function handle(request,env,ctx) {
     return renderAccessPage(await open(cookieValue(request,'__Host-egm_session'),sessionSecrets(env),'session')?'session_expired':'signin')
   }
   if(user.status!=='approved') return renderAccessPage(user.status==='pending'?'pending':'denied')
+  if(url.pathname.startsWith('/plugin-evaluations/view/')) {
+    if(request.method!=='GET' && request.method!=='HEAD') return new Response('Method not allowed',{status:405})
+    const file=url.pathname.slice('/plugin-evaluations/view/'.length)
+    if(file && !/^snapshot\.[a-f0-9]{64}\.json$/.test(file)) return json({error:'not_found'},404)
+    const asset=await env.PLUGIN_EVALUATIONS?.get(file || 'index.html')
+    if(!asset) return file ? json({error:'not_found'},404) : new Response('Plugin evaluations are temporarily unavailable',{status:503,headers:{'cache-control':'private, no-store'}})
+    return new Response(request.method==='HEAD'?null:asset.body,{headers:{
+      'content-type':file?'application/json':'text/html; charset=utf-8',
+      'cache-control':'private, no-store',
+      'content-security-policy':"frame-ancestors 'self'",
+      'x-frame-options':'SAMEORIGIN',
+      'x-content-type-options':'nosniff',
+      'referrer-policy':'same-origin'
+    }})
+  }
   if(url.pathname==='/api/feedback') {
     if(request.method==='GET') return loadFeedbackSurvey(env)
     const response=await submitFeedback(request,env,user)

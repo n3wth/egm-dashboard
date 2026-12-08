@@ -12,7 +12,8 @@ const pageIcons = {
   development: 'code',
   research: 'search',
   mentions: 'campaign',
-  'egm-chat': 'bar_chart'
+  'egm-chat': 'bar_chart',
+  'plugin-evaluations': 'bar_chart'
 }
 
 export const navbarAskIcon = 'navSparkle'

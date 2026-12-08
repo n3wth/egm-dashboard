@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {pages,pagePath,isPlainClick} from './pages.mjs'
 test('every page has a canonical path matching the dashboard routes',()=>{
-  assert.deepEqual(pages.map(page=>page.path),['/overview','/acquisition','/adoption','/website','/development','/research','/mentions','/egm-chat'])
+  assert.deepEqual(pages.map(page=>page.path),['/overview','/acquisition','/adoption','/website','/development','/research','/mentions','/egm-chat','/plugin-evaluations'])
   assert.equal(pagePath('reach'),'/overview')
   assert.equal(pagePath('mentions'),'/mentions')
   assert.equal(pagePath('egm-chat'),'/egm-chat')

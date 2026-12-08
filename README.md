@@ -83,6 +83,10 @@ Record the recovery deployment's version ID and reconcile the source through a f
 
 Cron runs every 30 minutes. Provider-specific caches control independent collection, and `REFRESH_UNTIL` stops those collectors after the configured seven-day window. Changing that setting may incur source-provider charges. The explicit `GITHUB_COLLECTION_ENABLED` switch permits only GitHub REST collection beyond that cutoff; it does not extend any independent collector's budget or request deadline. Worker/D1 execution and storage continue under the existing account, and GitHub rate limits still apply. Viewing a page reads stored snapshots and does not trigger paid ingestion.
 
+### Plugin evaluations
+
+EGM serves the evaluation dashboard and its snapshot from the private `egm-plugin-evaluations` R2 bucket. To refresh it, run `node scripts/package-plugin-evaluations.mjs <dashboard.mjs> <private output directory>` against the current eval dashboard build. Upload the generated `snapshot.<sha256>.json` object first and then replace `index.html`. Both object keys are at the bucket root. Keep public access disabled and keep the generated files out of Git.
+
 ### Saved daily analysis
 
 With `DAILY_ANALYSIS_ENABLED=true` and the existing `GEMINI_API_KEY`, the refresh runner generates one shared interpretation per Pacific date, covering page overviews and experiment proposals. This explicitly enabled daily analysis continues after source-provider collection ends at `REFRESH_UNTIL`. It reuses `gemini-flash-lite-latest` on the existing Gemini account, caps output at 4,096 tokens, and retains the existing cron. A durable D1 reservation allows at most one attempt per Pacific date and atomically caps attempts at 31 per UTC month, including attempts in the previous Pacific month's tail. Failures do not retry or spend again that day; the next Pacific date attempts normally. No source collector's cutoff, cadence or cap is extended, and no new subscription is required.
