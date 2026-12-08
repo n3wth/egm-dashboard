@@ -10,6 +10,7 @@
   "triggers": {"crons": ["*/30 * * * *"]},
   "routes": [{"pattern": "egm.n3wth.com", "custom_domain": true}],
   "assets": {"directory": "assets", "binding": "ASSETS", "run_worker_first": true},
+  "r2_buckets": [{"binding": "PLUGIN_EVALUATIONS", "bucket_name": "egm-plugin-evaluations"}],
   "d1_databases": [{"binding": "DB", "database_name": "egm-growth-access", "database_id": "4e4bd12f-afcf-4fda-a875-f40afa765f97"}],
   "vars": {
     "APP_URL": "https://egm.n3wth.com",
