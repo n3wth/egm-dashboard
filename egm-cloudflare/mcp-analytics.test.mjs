@@ -61,6 +61,14 @@ test('a thrown error is rethrown and captured by type without its message',async
   assert.equal(response,undefined);assert.equal(thrown.message,'db down')
   assert.strictEqual(sent[0].properties.$mcp_is_error,true);assert.equal(sent[0].properties.$mcp_error_type,'TypeError');assert.ok(!('$mcp_error_message' in sent[0].properties))
 })
+test('the request-start timestamp reaches PostHog, and events without one get the send time',async()=>{
+  const {capturePosthogEvent}=await import('./ai-analytics.mjs')
+  const sent=[],fetcher=async(url,init)=>{sent.push(JSON.parse(init.body));return new Response('',{status:200})}
+  assert.equal(await capturePosthogEvent(env,{distinct_id:'user_owner',event:'$mcp_tool_call',timestamp:'2026-01-02T03:04:05.678Z',properties:{}},fetcher),true)
+  assert.equal(await capturePosthogEvent(env,{distinct_id:'user_owner',event:'dashboard_signed_in',properties:{}},fetcher),true)
+  assert.equal(sent[0].timestamp,'2026-01-02T03:04:05.678Z')
+  assert.ok(Math.abs(Date.parse(sent[1].timestamp)-Date.now())<5000)
+})
 test('unknown tools and other methods send no tool call; initialize sends a handshake',async()=>{
   assert.deepEqual((await call({method:'tools/call',params:{name:'made_up',arguments:{}}})).sent,[])
   assert.deepEqual((await call({method:'tools/list'})).sent,[])

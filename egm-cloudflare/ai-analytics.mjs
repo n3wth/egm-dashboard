@@ -46,10 +46,11 @@ export async function capturePosthogEvent(env,event,fetcher=fetch) {
   try {
     const origin=ingestionOrigin(env.POSTHOG_HOST)
     if(!env.POSTHOG_PROJECT_TOKEN||!origin||!event?.event||event.distinct_id==null||event.distinct_id==='')return false
-    const timestamp=new Date().toISOString()
+    // A caller's timestamp (when the work started) is kept; sent_at stays the send time.
+    const sentAt=new Date().toISOString(),timestamp=event.timestamp??sentAt
     const properties=event.properties??{}
     // $ai_* events are not accepted on /i/v0/e/. PostHog ingests them at /i/v0/ai/batch/.
-    if(String(event.event).startsWith('$ai_'))return await postJson(`${origin}/i/v0/ai/batch/`,{api_key:env.POSTHOG_PROJECT_TOKEN,sent_at:timestamp,batch:[{event:event.event,distinct_id:String(event.distinct_id),timestamp,properties}]},fetcher)
+    if(String(event.event).startsWith('$ai_'))return await postJson(`${origin}/i/v0/ai/batch/`,{api_key:env.POSTHOG_PROJECT_TOKEN,sent_at:sentAt,batch:[{event:event.event,distinct_id:String(event.distinct_id),timestamp,properties}]},fetcher)
     return await postJson(`${origin}/i/v0/e/`,{api_key:env.POSTHOG_PROJECT_TOKEN,timestamp,distinct_id:event.distinct_id,event:event.event,properties},fetcher)
   } catch {return false}
 }
